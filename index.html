@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InvestWise | כלי לקבלת החלטות השקעה</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body{font-family:'Heebo',Arial,sans-serif;background:#121212;color:#e0e0e0;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
+    .container{background:#1e1e1e;padding:40px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5);width:100%;max-width:980px;text-align:center;border:1px solid #333;display:flex;flex-wrap:wrap;gap:30px}
+    header{width:100%}
+    h1{color:#7d4e9c;font-size:2.5em;margin:.2em 0}
+    h2{color:#a0a0a0;font-size:1.2em;margin:.2em 0}
+    .subtitle{font-size:.9em;color:#777;margin-top:6px}
+    .dashboard-container{width:360px;min-width:300px;background:#2a2a2a;padding:20px;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.3);text-align:center}
+    .form-section{flex-grow:1;min-width:400px;text-align:right}
+    .form-group{margin-bottom:18px}
+    label{display:block;margin-bottom:8px;font-weight:700;color:#cfcfcf}
+    input,select{width:100%;padding:12px;background:#333;border:1px solid #555;color:#e0e0e0;border-radius:6px;box-sizing:border-box}
+    small{display:block;margin-top:5px;color:#a0a0a0;font-size:.85em;line-height:1.4}
+    button{background:#7d4e9c;color:#fff;border:none;padding:14px 22px;border-radius:8px;cursor:pointer;font-weight:700;transition:.2s;width:100%;margin-bottom:10px}
+    button:hover{background:#6c418c;transform:translateY(-1px)}
+    #generateReportButton{background:#338a57}
+    #generateReportButton:hover{background:#2c7a4c}
+    #result-section{width:100%;margin-top:16px;text-align:right}
+    #result{padding:18px;border-radius:8px;font-size:1.15em;font-weight:700;margin-bottom:10px;text-align:right}
+    .result-box{padding:14px;border:1px solid #555;border-radius:8px;margin-top:10px;background:#222}
+    .recommendation-good{background:#1f3b29;border-color:#2a6e4b}
+    .recommendation-caution{background:#3a3216;border-color:#7a5f00}
+    .recommendation-bad{background:#3b1f22;border-color:#8a2b36}
+    #comparisonTable table{border-collapse:collapse;margin-top:10px;background:#2a2a2a;width:100%}
+    #comparisonTable th,#comparisonTable td{padding:8px;border:1px solid #666;text-align:center}
+    .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    .kv div{background:#1a1a1a;border:1px solid #444;border-radius:6px;padding:8px;display:flex;justify-content:space-between;align-items:center}
+    .muted{color:#aaa}
+    .bidi{direction:rtl;unicode-bidi:plaintext;}
+    .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;text-align:left;}
+    .tooltip{position:relative;display:inline-block;cursor:help;margin-inline-start:8px;border-bottom:1px dotted #a0a0a0;}
+    .tooltip .tooltip-text{visibility:hidden;width:260px;background-color:#333;color:#fff;text-align:center;border-radius:6px;padding:10px;position:absolute;z-index:1;bottom:150%;left:50%;margin-left:-130px;opacity:0;transition:opacity .3s;border:1px solid #555;}
+    .tooltip .tooltip-text::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border-width:5px;border-style:solid;border-color:#333 transparent transparent transparent;}
+    .tooltip:hover .tooltip-text{visibility:visible;opacity:1;}
+    .slider-container{padding:10px 0}
+    input[type=range]{width:100%;margin:7px 0;-webkit-appearance:none;background:transparent}
+    input[type=range]:focus{outline:none}
+    input[type=range]::-webkit-slider-runnable-track{width:100%;height:6px;cursor:pointer;background:#555;border-radius:5px}
+    input[type=range]::-webkit-slider-thumb{height:20px;width:20px;border-radius:50%;background:#7d4e9c;cursor:pointer;-webkit-appearance:none;margin-top:-7px}
+    .slider-labels{display:flex;justify-content:space-between;font-size:.9em;color:#a0a0a0;padding:0 5px}
+    #riskLevelLabel{font-weight:bold;color:#fff;font-size:1.1em;margin-bottom:5px}
+    .gauge{background:#151515;border:1px solid #444;border-radius:999px;height:14px;position:relative;overflow:hidden}
+    .gauge-fill{height:100%;background:linear-gradient(90deg,#b03a2e,#e1ad01,#2ecc71);width:0%}
+    .badge{display:inline-block;padding:.25em .6em;border-radius:999px;font-size:.85em;margin-inline-start:.5em;border:1px solid #555;background:#111}
+    .badge-good{color:#35d07f;border-color:#2a6e4b}
+    .badge-risk{color:#f5c542;border-color:#7a5f00}
+    .badge-bad{color:#ff6b81;border-color:#8a2b36}
+    details{background:#252525;border:1px solid #444;border-radius:8px;padding:10px;margin-top:10px}
+    details>summary{cursor:pointer;font-weight:700}
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1><span class="ltr">InvestWise</span></h1>
+    <h2>כלי חכם לקבלת החלטות השקעה</h2>
+    <p class="subtitle">עלות שימוש: 2% מסכום ההשקעה</p>
+  </header>
+
+  <aside class="dashboard-container">
+    <h3>ביצועים היסטוריים (5 שנים אחרונות)</h3>
+    <canvas id="historicalReturnsChart" height="300"></canvas>
+    <p class="chart-caption muted" style="font-size:.8em;margin-top:10px">*נתוני עבר אינם ערובה לביצועים עתידיים.</p>
+  </aside>
+
+  <section class="form-section">
+    <div class="form-group">
+      <label for="investmentAmount">סכום ההשקעה (₪):</label>
+      <input type="number" id="investmentAmount" placeholder="למשל: 30000" required>
+      <small>עד ₪5,000 = קטן | עד ₪50,000 = בינוני | מעל ₪50,000 = גדול</small>
+    </div>
+
+    <div class="form-group">
+        <label for="riskLevelSlider">רמת סיכון: <span id="riskLevelLabel">בינונית</span>
+            <span class="tooltip">(?) 
+                <span class="tooltip-text">
+                    קובעת את רמת התנודתיות והתשואה הפוטנציאלית. סיכון גבוה יותר מציע פוטנציאל רווח גבוה יותר, אך גם סיכון גבוה יותר להפסד.
+                </span>
+            </span>
+        </label>
+        <div class="slider-container">
+            <input type="range" id="riskLevelSlider" min="0" max="2" step="1" value="1">
+            <div class="slider-labels">
+                <span>נמוכה</span>
+                <span>בינונית</span>
+                <span>גבוהה</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+      <label for="investmentField">תחום השקעה:</label>
+      <select id="investmentField">
+        <option value="stockMarket">בורסה (אמריקאית)</option>
+        <option value="realEstate">נדל"ן</option>
+        <option value="crypto">קריפטו</option>
+      </select>
+    </div>
+
+    <button id="decideButton">קבל המלצה</button>
+    <button id="compareButton">השוואת תחומים</button>
+    <!-- שינוי טקסט בלבד -->
+    <button id="generateReportButton">קבל המלצה לתחום השקעה</button>
+  </section>
+
+  <section id="result-section">
+    <div id="result" class="result-box bidi"></div>
+    <div id="expected-value" class="result-box bidi"></div>
+    <div id="explanation" class="result-box bidi"></div>
+    <div id="comparisonTable" class="result-box bidi"></div>
+  </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const decideButton = document.getElementById('decideButton');
+    const compareButton = document.getElementById('compareButton');
+    const generateReportButton = document.getElementById('generateReportButton');
+    const amountInput = document.getElementById('investmentAmount');
+    const fieldSelect = document.getElementById('investmentField');
+    const riskLevelSlider = document.getElementById('riskLevelSlider');
+    const riskLevelLabel = document.getElementById('riskLevelLabel');
+    const resultDiv = document.getElementById('result');
+    const expectedValueDiv = document.getElementById('expected-value');
+    const explanationDiv = document.getElementById('explanation');
+    const comparisonDiv = document.getElementById('comparisonTable');
+
+    // גרף הדגמה (סטטי)
+    new Chart(document.getElementById('historicalReturnsChart'), {
+        type: 'line',
+        data: {
+            labels: ['2020', '2021', '2022', '2023', '2024'],
+            datasets: [
+                { label: 'בורסה (S&P 500)', data: [18.4, 26.9, -19.4, 24.2, 11.5], borderColor: '#7d4e9c', tension: .4 },
+                { label: 'נדל"ן (ממוצע)', data: [6.1, 8.5, 4.3, 5.2, 3.8], borderColor: '#28a745', tension: .4 },
+                { label: 'קריפטו (Bitcoin)', data: [302.8, 59.8, -64.2, 156.4, 30.1], borderColor: '#ffc107', tension: .4 }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+                y: { title: { display: true, text: 'תשואה באחוזים (%)' } },
+                x: { title: { display: true, text: 'זמן (5 שנים אחרונות)' } }
+            }
+        }
+    });
+
+    const FEE_PCT = 0.02;
+    const MIN_NET_RETURN_PCT = 0.02;
+
+    const RISK_LEVELS = ["low", "medium", "high"];
+    const RISK_LEVELS_HEB = ["נמוכה", "בינונית", "גבוהה"];
+
+    function fmtNis(x){ return '<span class="ltr">'+x.toLocaleString('he-IL',{maximumFractionDigits:2})+' ₪</span>'; }
+    function fmtPct(x){ return (x*100).toFixed(1) + '%'; }
+
+    function fieldHeb(f){return f === 'stockMarket'?'בורסה':(f === 'realEstate'?'נדל"ן':'קריפטו')}
+    function riskHeb(r){return r === 'low' ? 'נמוכה' : (r === 'medium' ? 'בינונית' : 'גבוהה')}
+    function categorizeAmount(a){return a <= 5000 ? 'קטן' : (a <= 50000 ? 'בינוני' : 'גדול');}
+
+    function getParams(risk, field, amountCat){
+        if(risk==='low'){
+          if(field==='realEstate')return{pWin:.9,rWin:.1,pLoss:.1,rLoss:.02};
+          if(field==='stockMarket')return{pWin:.75,rWin:.08,pLoss:.25,rLoss:.05};
+          return{pWin:.55,rWin:.06,pLoss:.45,rLoss:.05};
+        }
+        if(risk==='medium'){
+          if(field==='stockMarket')return{pWin:.8,rWin:.15,pLoss:.2,rLoss:.08};
+          if(field==='crypto'&&amountCat==='קטן')return{pWin:.55,rWin:.22,pLoss:.45,rLoss:.15};
+          return{pWin:.65,rWin:.1,pLoss:.35,rLoss:.07};
+        }
+        // high
+        if(field==='crypto'&&amountCat==='קטן')return{pWin:.65,rWin:.5,pLoss:.35,rLoss:.4};
+        if(field==='crypto')return{pWin:.5,rWin:.6,pLoss:.5,rLoss:.4};
+        if(field==='stockMarket')return{pWin:.55,rWin:.25,pLoss:.45,rLoss:.2};
+        if(field==='realEstate')return{pWin:.6,rWin:.15,pLoss:.4,rLoss:.1};
+    }
+
+    function computeEV(amount, p){ return p.pWin * (amount * p.rWin) - (1 - p.pWin) * (amount * p.rLoss); }
+    function computeAll(amount,params){const grossEV=computeEV(amount,params);const fee=amount*FEE_PCT;return{grossEV,fee,netEV:grossEV-fee};}
+    function evaluate(amount,risk,field){const amountCat=categorizeAmount(amount);const params=getParams(risk,field,amountCat);const calc=computeAll(amount,params);return{amountCat,params,...calc,field:field};}
+
+    function evaluateIndependent(amount){
+        let bestChoice={field:null,ev:-Infinity};
+        const independentParams={
+          crypto:{pWin:0.4,rWin:0.6,pLoss:0.6,rLoss:0.5},
+          stockMarket:{pWin:0.5,rWin:0.25,pLoss:0.5,rLoss:0.2},
+          realEstate:{pWin:0.5,rWin:0.15,pLoss:0.5,rLoss:0.1}
+        };
+        for(const field in independentParams){
+          const ev=computeEV(amount,independentParams[field]);
+          if(ev>bestChoice.ev){bestChoice={field:field,ev:ev};}
+        }
+        return bestChoice;
+    }
+
+    riskLevelSlider.addEventListener('input', (event) => {
+        riskLevelLabel.textContent = RISK_LEVELS_HEB[event.target.value];
+    });
+
+    function clearAllResults() {
+        resultDiv.innerHTML = '';
+        expectedValueDiv.innerHTML = '';
+        explanationDiv.innerHTML = '';
+        comparisonDiv.innerHTML = '';
+        resultDiv.className = 'result-box';
+    }
+
+    function scoreForGauge(amount, {pWin,rWin,pLoss,rLoss}, feePct){
+      const raw = (pWin*rWin) - (pLoss*rLoss) - feePct;
+      const clamped = Math.max(-0.5, Math.min(0.5, raw));
+      return (clamped + 0.5);
+    }
+    function badgeClass(netEV){ if(netEV>0) return 'badge-good'; if(netEV===0) return 'badge-risk'; return 'badge-bad'; }
+
+    function renderDecision(amount, risk, field, res){
+      const {grossEV, fee, netEV, params, amountCat} = res;
+      const {pWin, rWin, pLoss, rLoss} = params;
+
+      const gainAmt = amount * rWin;
+      const lossAmt = amount * rLoss;
+
+      const netEVPct = netEV / amount;
+      const feePct = fee / amount;
+
+      const pStar = (rLoss + feePct) / (rWin + rLoss);
+
+      let boxClass = 'recommendation-bad';
+      let headline = '⚠️ התוחלת נטו שלילית — לא מומלץ להשקיע במסלול זה.';
+      if (netEV > 0 && netEVPct < MIN_NET_RETURN_PCT) {
+        boxClass = 'recommendation-caution';
+        headline = '⚠️ התוחלת נטו נמוכה מהרף — עדיף להמתין או לשקול חלופה.';
+      } else if (netEVPct >= MIN_NET_RETURN_PCT) {
+        boxClass = 'recommendation-good';
+        headline = '⬆️ התוחלת נטו מעל הרף — אפשר לשקול להשקיע במסלול זה.';
+      }
+
+      const gaugePct = Math.round(scoreForGauge(amount, params, feePct) * 100);
+
+      const plainSense =
+        netEV > 0
+          ? 'בממוצע סטטיסטי, התרחישים החיוביים עולים בערכם והסתברותם על השליליים — ולכן יש צפי לרווח נטו.'
+          : (netEV === 0
+              ? 'בממוצע סטטיסטי, לרווח ולהפסד יש משקל דומה — התוצאה הצפויה סביב אפס.'
+              : 'בממוצע סטטיסטי, ההפסדים הצפויים חזקים יותר — ולכן יש צפי להפסד נטו.');
+
+      const fitBadge = `<span class="badge ${badgeClass(netEV)}">תאימות למתחיל: ${netEVPct>=MIN_NET_RETURN_PCT?'טובה':(netEV>0?'גבולית':'נמוכה')}</span>`;
+      const riskBadge = `<span class="badge badge-risk">קטגוריית סכום: ${amountCat}</span>`;
+
+      resultDiv.className = `result-box ${boxClass}`;
+      resultDiv.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:1.05em;margin-bottom:6px"><b>המלצה:</b> ${headline} ${fitBadge} ${riskBadge}</div>
+            <div class="muted" style="margin-top:4px">תחום: <b>${fieldHeb(field)}</b> · רמת סיכון: <b>${riskHeb(risk)}</b></div>
+          </div>
+          <div style="text-align:left;min-width:220px">
+            <div style="font-weight:700">תוחלת נטו:</div>
+            <div style="font-size:1.4em;margin-top:2px">${fmtNis(netEV)} <span class="muted">(${fmtPct(netEVPct)})</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div class="gauge"><div class="gauge-fill" style="width:${gaugePct}%;"></div></div>
+          <div class="muted" style="display:flex;justify-content:space-between;font-size:.85em;margin-top:4px">
+            <span>שלילי</span><span>ניטרלי</span><span>חיובי</span>
+          </div>
+        </div>
+
+        <details open style="margin-top:10px">
+          <summary>מה זה אומר בפועל?</summary>
+          <ul style="margin:8px 20px;line-height:1.6">
+            <li>אם העניינים ילכו <b>טוב</b> (הסתברות ${fmtPct(pWin)}): תרוויח בערך ${fmtNis(gainAmt)}.</li>
+            <li>אם העניינים ילכו <b>פחות טוב</b> (הסתברות ${fmtPct(pLoss)}): תפסיד בערך ${fmtNis(lossAmt)}.</li>
+            <li><b>בממוצע</b> (אחרי עמלה ${fmtPct(feePct)}): הצפי הוא ${netEV>=0?'רווח':'הפסד'} של ${fmtNis(netEV)} לשנה.</li>
+            <li>נקודת האיזון: כדי שלא תפסיד בממוצע, צריך שהסיכוי להצלחה יהיה מעל <b>${fmtPct(pStar)}</b>.</li>
+          </ul>
+          <div class="muted" style="margin-top:4px">${plainSense}</div>
+        </details>
+      `;
+
+      expectedValueDiv.innerHTML = `
+        <h4>פירוט מספרי קצר</h4>
+        <div class="kv">
+          <div>סכום השקעה</div><div>${fmtNis(amount)}</div>
+          <div>הסתברות לרווח</div><div>${fmtPct(pWin)}</div>
+          <div>רווח אם מצליח</div><div>${fmtNis(gainAmt)} (${fmtPct(rWin)})</div>
+          <div>הסתברות להפסד</div><div>${fmtPct(pLoss)}</div>
+          <div>הפסד אם נכשל</div><div>-${fmtNis(lossAmt)} (${fmtPct(rLoss)})</div>
+          <div>תוחלת גולמית</div><div>${fmtNis(grossEV)} (${(grossEV/amount*100).toFixed(1)}%)</div>
+          <div>עמלת שימוש</div><div>-${fmtNis(fee)} (${(fee/amount*100).toFixed(1)}%)</div>
+          <div><b>תוחלת נטו</b></div><div><b>${fmtNis(netEV)} (${fmtPct(netEV/amount)})</b></div>
+        </div>
+      `;
+
+      explanationDiv.innerHTML = `
+        <details>
+          <summary>מילון מושגים קצר</summary>
+          <ul style="margin:8px 20px;line-height:1.6">
+            <li><b>תוחלת</b> — הממוצע הסטטיסטי של התוצאה, לא הבטחה לרווח.</li>
+            <li><b>הסתברות</b> — עד כמה סביר שיקרה אירוע (למשל רווח).</li>
+            <li><b>נקודת איזון (p*)</b> — אחוז ההצלחות שממנו והלאה ההשקעה "שווה" בממוצע (לא מפסידים).</li>
+            <li><b>עמלה</b> — עלות קבועה/אחוזית שמקטינה את הרווח בממוצע.</li>
+          </ul>
+        </details>
+        <small class="muted">*המודל מתייחס לטווח של שנה אחת, ואינו מהווה ייעוץ השקעות אישי.</small>
+      `;
+    }
+
+    function evaluateAndRender(){
+        const amount = parseFloat(amountInput.value);
+        const risk = RISK_LEVELS[riskLevelSlider.value];
+        const field = fieldSelect.value;
+        if(isNaN(amount) || amount <= 0){
+            clearAllResults();
+            resultDiv.innerHTML = 'אנא הזן סכום חוקי';
+            return;
+        }
+        clearAllResults();
+        const res = evaluate(amount, risk, field);
+        renderDecision(amount, risk, field, res);
+    }
+    decideButton.addEventListener('click', evaluateAndRender);
+
+    compareButton.addEventListener('click', () => {
+        clearAllResults();
+        const amount = parseFloat(amountInput.value);
+        const risk = RISK_LEVELS[riskLevelSlider.value];
+        if(isNaN(amount) || amount <= 0) { comparisonDiv.innerHTML = 'אנא הזן סכום חוקי'; return; }
+
+        const fields = ['stockMarket', 'realEstate', 'crypto'];
+        let results = fields.map(f => evaluate(amount, risk, f));
+        results.sort((a, b) => b.netEV - a.netEV);
+
+        let rows = results.map(res => `<tr><td>${fieldHeb(res.field)}</td><td><span class="ltr">${res.netEV.toFixed(2)} ₪</span></td></tr>`).join('');
+
+        const independentBestChoice = evaluateIndependent(amount);
+        const bestInvest = results[0];
+
+        const hurdle = amount * MIN_NET_RETURN_PCT;
+        const noInvestRow = `<tr style="background-color:#333;"><td><b>לא להשקיע</b></td><td><span class="ltr">0.00 ₪</span></td></tr>`;
+        const recommendNoInvest = !(bestInvest && bestInvest.netEV >= hurdle);
+
+        const independentRowText = `הבחירה הטובה למשקיע עצמאי (${fieldHeb(independentBestChoice.field)})`;
+        const valueOfInformation = bestInvest.netEV - independentBestChoice.ev;
+
+        let summaryHTML = recommendNoInvest
+          ? `<p><b>הבחירה המומלצת:</b> לא להשקיע כרגע (אף מסלול לא עבר רף נטו של <span class="ltr">${(MIN_NET_RETURN_PCT*100).toFixed(1)}%</span>).</p>`
+          : `<p><b>הבחירה המומלצת (ברמת סיכון זו):</b> ${fieldHeb(bestInvest.field)} עם תוחלת של <span class="ltr">${bestInvest.netEV.toFixed(2)} ₪</span>.</p>`;
+
+        if(!recommendNoInvest){
+          summaryHTML += `<p style="margin-top:15px; font-weight:bold;">📈 הערך המוסף של הכלי 
+              <span class="tooltip">(?)<span class="tooltip-text">ההפרש בין תוחלת הרווח של הבחירה האופטימלית בתוכנה לבין תוחלת הרווח של הבחירה האופטימלית למשקיע עצמאי.</span></span>
+              הוא: <span class="ltr" style="color:#28a745;">${valueOfInformation.toFixed(2)} ₪</span></p>`;
+        }
+        summaryHTML += `<small class="muted" style="display:block; margin-top:10px;">*כל התחזיות והתשואות במודל מבוססות על טווח השקעה של שנה אחת.</small>`;
+
+        const tableHeader = `
+            <th>תחום</th>
+            <th>
+                תוחלת רווח נטו 
+                <span class="tooltip">(?)<span class="tooltip-text">זהו לא רווח מובטח, אלא הרווח הממוצע הצפוי. זהו מדד להשוואה בין חלופות.</span></span>
+            </th>
+        `;
+
+        comparisonDiv.innerHTML = `
+            <h3>השוואת תחומים (רמת סיכון ${riskHeb(risk)})</h3>
+            <table>
+                <tr>${tableHeader}</tr>
+                ${rows}
+                ${noInvestRow}
+                <tr style="background-color:#444;"><td>${independentRowText}</td><td><span class="ltr">${independentBestChoice.ev.toFixed(2)} ₪</span></td></tr>
+            </table>
+            <div style="text-align: right; margin-top: 10px;">${summaryHTML}</div>
+        `;
+    });
+
+    // דו"ח/המלצה מותאמים לסכום ולרמת הסיכון
+    generateReportButton.addEventListener('click', () => {
+      const amount = parseFloat(amountInput.value);
+      if (isNaN(amount) || amount <= 0) { alert('יש להזין סכום השקעה חוקי כדי להפיק המלצה.'); return; }
+
+      const risk = RISK_LEVELS[riskLevelSlider.value];
+      const fields = ['stockMarket','realEstate','crypto'];
+
+      const all = [];
+      let best = null;
+      fields.forEach(f=>{
+        const rEval = evaluate(amount, risk, f);
+        const row = { risk:risk, field:f, amountCat:rEval.amountCat, params:rEval.params, gross:rEval.grossEV, net:rEval.netEV, fee: amount*FEE_PCT };
+        all.push(row);
+        if(!best || row.net > best.net) best = row;
+      });
+      all.sort((a,b)=>b.net-a.net);
+      const top3 = all.slice(0,3);
+
+      const indep = evaluateIndependent(amount);
+      const addedValue = best.net - indep.ev;
+
+      const hurdle = amount * MIN_NET_RETURN_PCT;
+      const recommendNoInvest = !(best && best.net >= hurdle);
+
+      const amountStr      = amount.toLocaleString('he-IL');
+      const feeAmountStr   = (amount*0.02).toLocaleString('he-IL',{maximumFractionDigits:2});
+      const feePctStr      = '2%';
+
+      const bestNetStr     = best.net.toLocaleString('he-IL',{maximumFractionDigits:2});
+      const bestGrossStr   = best.gross.toLocaleString('he-IL',{maximumFractionDigits:2});
+      const bestNetPctStr  = ((best.net/amount)*100).toFixed(2)+'%';
+      const bestGrossPctStr= ((best.gross/amount)*100).toFixed(2)+'%';
+
+      const pWinStr        = (best.params.pWin*100).toFixed(1)+'%';
+      const pLossStr       = (best.params.pLoss*100).toFixed(1)+'%';
+      const rWinAmtStr     = (amount*best.params.rWin).toLocaleString('he-IL',{maximumFractionDigits:2});
+      const rWinPctStr     = (best.params.rWin*100).toFixed(1)+'%';
+      const rLossAmtStr    = (amount*best.params.rLoss).toLocaleString('he-IL',{maximumFractionDigits:2});
+      const rLossPctStr    = (best.params.rLoss*100).toFixed(1)+'%';
+
+      const pStar          = (best.params.rLoss + (0.02)) / (best.params.rWin + best.params.rLoss);
+      const pStarStr       = (pStar*100).toFixed(1)+'%';
+
+      const fieldHebName   = fieldHeb(best.field);
+      const riskHebName    = riskHeb(best.risk);
+      const indepFieldHeb  = fieldHeb(indep.field);
+      const indepEvStr     = indep.ev.toFixed(2);
+      const addedValueStr  = addedValue.toFixed(2);
+
+      const n = (x)=> `<span class="ltr">${x.toLocaleString('he-IL',{maximumFractionDigits:2})} ₪</span>`;
+      const p = (x)=> `<span class="ltr">${(x*100).toFixed(1)}%</span>`;
+      const topRows = top3.map(r => `
+        <tr>
+          <td>${riskHeb(r.risk)}</td>
+          <td>${fieldHeb(r.field)}</td>
+          <td>${n(r.net)} <span class="muted">(${p(r.net/amount)})</span></td>
+          <td>${n(r.gross)} <span class="muted">(${p(r.gross/amount)})</span></td>
+          <td>${n(r.fee)} <span class="muted">(${p(r.fee/amount)})</span></td>
+        </tr>
+      `).join('');
+
+      const reportHTML = `<!DOCTYPE html><html lang="he" dir="rtl"><head>
+<meta charset="UTF-8"><title>המלצת השקעה — InvestWise</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap">
+<style>
+  body{font-family:'Heebo',sans-serif;direction:rtl;background:#f4f4f4;color:#333;padding:20px}
+  .wrap{max-width:920px;margin:auto;background:#fff;padding:28px;border-radius:10px;box-shadow:0 0 15px rgba(0,0,0,.08)}
+  h1,h2,h3{color:#7d4e9c}
+  table{width:100%;border-collapse:collapse;margin-top:14px}
+  th,td{border:1px solid #ddd;padding:10px;text-align:center;vertical-align:middle}
+  th{background:#f2eef7}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .kv div{background:#faf7ff;border:1px solid #e8e1f2;border-radius:6px;padding:8px;display:flex;justify-content:space-between}
+  .muted{color:#666}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .card{border:1px solid #e5e5e5;border-radius:8px;padding:14px;margin-top:12px;background:#fff}
+  .note{background:#f8ffea;border-left:5px solid #a6d17a;padding:10px;border-radius:6px;margin-top:8px}
+</style>
+</head><body><div class="wrap">
+  <h1>המלצה לתחום השקעה — מותאמת לסכום ולרמת הסיכון שנבחרו</h1>
+  <p><b>תאריך הפקה:</b> ${new Date().toLocaleDateString('he-IL')} · <b>סכום שנבחן:</b> <span class="ltr">${amountStr} ₪</span> · <b>רמת סיכון:</b> ${riskHebName}</p>
+
+  <h2>תוצאה מרכזית</h2>
+  <div class="card">
+    ${
+      recommendNoInvest
+        ? `<p><b>המלצה:</b> לא להשקיע כרגע — אף מסלול לא עבר רף נטו של <span class="ltr">${(MIN_NET_RETURN_PCT*100).toFixed(1)}%</span>.</p>`
+        : `<p><b>התחום המומלץ עבורך:</b> ${fieldHebName}</p>
+           <p><b>תוחלת רווח נטו משוערת:</b> <span class="ltr" style="color:green">${bestNetStr} ₪</span> (<span class="ltr">${bestNetPctStr}</span>)</p>
+           <p><b>תוחלת גולמית:</b> <span class="ltr">${bestGrossStr} ₪</span> (<span class="ltr">${bestGrossPctStr}</span>)</p>`
+    }
+    <p><b>עמלת שימוש:</b> <span class="ltr">${feeAmountStr} ₪</span> (<span class="ltr">${feePctStr}</span>)</p>
+    <p><b>לעומת בחירה עצמאית ללא הכלי:</b> ${indepFieldHeb} — <span class="ltr">${indepEvStr} ₪</span></p>
+    ${
+      recommendNoInvest
+        ? ''
+        : `<p><b>הערך המוסף של הכלי:</b> <span class="ltr" style="color:green">${addedValueStr} ₪</span></p>`
+    }
+  </div>
+
+  ${
+    recommendNoInvest
+      ? ''
+      : `<h2>פירוט תרחישים</h2>
+         <ul>
+           <li>הסתברות לרווח: <b class="ltr">${pWinStr}</b> · רווח אם מצליח: <b class="ltr">${rWinAmtStr} ₪</b> (<span class="ltr">${rWinPctStr}</span>)</li>
+           <li>הסתברות להפסד: <b class="ltr">${pLossStr}</b> · הפסד אם נכשל: <b class="ltr">${rLossAmtStr} ₪</b> (<span class="ltr">${rLossPctStr}</span>)</li>
+           <li>נקודת איזון (p*): מעל ~<b class="ltr">${pStarStr}</b> הצלחות כדי לא להפסיד בממוצע (לאחר עמלה).</li>
+         </ul>`
+  }
+
+  <h2>שלושת החלופות המובילות באותה רמת סיכון</h2>
+  <table>
+    <tr>
+      <th>רמת סיכון</th>
+      <th>תחום</th>
+      <th>תוחלת נטו</th>
+      <th>תוחלת גולמית</th>
+      <th>עמלה</th>
+    </tr>
+    ${topRows}
+    <tr style="background:#f7f7f7">
+      <td colspan="2"><b>הבחירה למשקיע עצמאי</b></td>
+      <td colspan="3"><b>${indepFieldHeb}</b> — <span class="ltr">${indepEvStr} ₪</span></td>
+    </tr>
+    <tr style="background:#fff7f7">
+      <td colspan="2"><b>אלטרנטיבה: לא להשקיע</b></td>
+      <td colspan="3"><span class="ltr">0.00 ₪</span></td>
+    </tr>
+  </table>
+
+  <div class="note">ההמלצה מבוססת על הסכום ורמת הסיכון שבחרת. המספרים הם ממוצעים סטטיסטיים לשנה אחת ואינם מהווים ייעוץ השקעות.</div>
+</div></body></html>`;
+
+      const w = window.open('','_blank');
+      w.document.write(reportHTML);
+      w.document.close();
+    });
+});
+</script>
+</body>
+</html>
